@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>WM Cost Calculator V2 | Walmart Sourcing Tool</title>
+    <!-- Updated: 2026-01-28 - V2.30: Bath Overhead Formula Changed to Rate/Kg -->
+    
+    <!-- Chart.js for pie charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    
+    <!-- jsPDF for PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <!-- SheetJS for Excel export -->
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    
+    <!-- ExcelJS for styled Excel export -->
+    <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+    
+    <!-- PptxGenJS for PowerPoint export -->
+    <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+    
+    <link rel="stylesheet" href="css/app.css?v=20260123z">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1><img src="Logo.png" alt="Walmart" style="height: 35px; vertical-align: middle; margin-right: 5px;"> WM Cost Calculator V2.0</h1>
+                <p class="tagline">Component-Based Product Cost Analysis & Export Tool</p>
+            </div>
+            <div class="header-actions" style="display: none;">
+                <button class="btn btn-export" onclick="previewCalculator()">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8z"/>
+                        <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z"/>
+                    </svg>
+                    Preview
+                </button>
+                <button class="btn btn-export" onclick="printCalculator()">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M2.5 8a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1z"/>
+                        <path d="M5 1a2 2 0 0 0-2 2v2H2a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1v1a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-1h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1V3a2 2 0 0 0-2-2H5zM4 3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2H4V3zm1 5a2 2 0 0 0-2 2v1H2a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v-1a2 2 0 0 0-2-2H5zm7 2v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1z"/>
+                    </svg>
+                    Print
+                </button>
+                <button class="btn btn-export" onclick="exportToPDF()">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5v2z"/>
+                    </svg>
+                    PDF
+                </button>
+                <button class="btn btn-export" onclick="exportToExcel()">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M5.884 6.68a.5.5 0 1 0-.768.64L7.349 10l-2.233 2.68a.5.5 0 0 0 .768.64L8 10.781l2.116 2.54a.5.5 0 0 0 .768-.641L8.651 10l2.233-2.68a.5.5 0 0 0-.768-.64L8 9.219l-2.116-2.54z"/>
+                        <path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5v2z"/>
+                    </svg>
+                    Excel
+                </button>
+                <button class="btn btn-export" onclick="exportToPPT()">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5v2z"/>
+                    </svg>
+                    PowerPoint
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Panel: Inputs -->
+            <div class="input-panel">
+                <!-- Program Details -->
+                <section class="input-section">
+                    <h3>Program Details</h3>
+                    <div class="form-grid">
+                        <!-- Row 1: Retail Market, Dept Number, Dept Name -->
+                        <div class="form-field">
+                            <label>Retail Market</label>
+                            <select id="retailMarket">
+                                <option value="">Select Market</option>
+                                <option value="US">United States</option>
+                                <option value="CA">Canada</option>
+                                <option value="MX">Mexico</option>
+                                <option value="UK">United Kingdom</option>
+                                <option value="CN">China</option>
+                                <option value="IN">India</option>
+                                <option value="JP">Japan</option>
+                                <option value="AR">Argentina</option>
+                                <option value="BR">Brazil</option>
+                                <option value="CL">Chile</option>
+                                <option value="ZA">South Africa</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label>Department Number</label>
+                            <select id="deptNumber">
+                                <option value="">Select Market First</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label>Department Name</label>
+                            <select id="deptName">
+                                <option value="">Select Market First</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Row 2: Country, Supplier, Program -->
+                        <div class="form-field">
+                            <label>Country of Origin</label>
+                            <input type="text" id="countryOfOrigin" placeholder="e.g., India" />
+                        </div>
+                        <div class="form-field">
+                            <label>Supplier Name</label>
+                            <input type="text" id="supplierName" placeholder="Supplier name" />
+                        </div>
+                        <div class="form-field">
+                            <label>Program Description</label>
+                            <input type="text" id="programDescription" placeholder="Enter program description" />
+                        </div>
+                        
+                        <!-- Row 3: Dimension, Piece/Sets, GSM/Thread Count -->
+                        <!-- Column 1: Product Dimension -->
+                        <div class="form-field">
+                            <label>Product Dimension / Size</label>
+                            <input type="text" id="productDimension" placeholder="e.g., 30x54 inches" />
+                        </div>
+                        
+                        <!-- Column 2: Product Type (REFERENCE STRUCTURE) -->
+                        <div class="form-field">
+                            <label>Product Type</label>
+                            <select id="productType" onchange="toggleComponentsField()">
+                                <option value="">Select Type</option>
+                                <option value="Piece">Piece</option>
+                                <option value="Sets">Sets</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Column 3: GSM (Bath) OR Thread Count (Bedding) -->
+                        <!-- IDENTICAL STRUCTURE TO PRODUCT TYPE: Label top, Input bottom -->
+                        
+                        <!-- GSM Field (Bath - Dept 20) -->
+                        <div class="form-field dept-field dept-20" id="field-gsm" style="display: none;">
+                            <label>GSM</label>
+                            <input type="number" id="gsm" placeholder="e.g., 450" />
+                        </div>
+                        
+                        <!-- Thread Count Fields (Bedding - Dept 22) -->
+                        <div class="form-field dept-field dept-22" id="field-threadcount" style="display: none;">
+                            <label style="font-weight: 600; color: #0071ce;">Ends/Inch</label>
+                            <input type="number" id="endsPerInch" placeholder="e.g., 150" oninput="calculateThreadCount()" style="border: 2px solid #0071ce;" />
+                        </div>
+                        
+                        <!-- Picks/Inch Field (Bedding - Dept 22) -->
+                        <div class="form-field dept-field dept-22" id="field-picks" style="display: none;">
+                            <label style="font-weight: 600; color: #0071ce;">Picks/Inch</label>
+                            <input type="number" id="picksPerInch" placeholder="e.g., 140" oninput="calculateThreadCount()" style="border: 2px solid #0071ce;" />
+                        </div>
+                        
+                        <!-- Thread Count (Auto-calculated) (Bedding - Dept 22) -->
+                        <div class="form-field dept-field dept-22" id="field-threadcount-calc" style="display: none;">
+                            <label style="font-weight: 600; color: #0071ce;">Thread Count</label>
+                            <input type="number" id="threadCount" placeholder="Auto" readonly style="background: #f0f0f0; cursor: not-allowed; border: 2px solid #0071ce; font-weight: 600; color: #0071ce;" />
+                        </div>
+                        
+                        <!-- Placeholder (No department selected) -->
+                        <div class="form-field" id="field-placeholder-dept" style="display: block;">
+                            <label>&nbsp;</label>
+                            <input type="text" disabled style="visibility: hidden;" />
+                        </div>
+                        
+                        <!-- Row 4: Product Weight / Total Set Weight (BATH ONLY) -->
+                        <div class="form-field dept-field dept-20" id="field-ppw" style="display: none;">
+                            <label id="ppw-label">Product Weight (grams)</label>
+                            <input type="number" id="ppw" value="" placeholder="e.g., 480" />
+                        </div>
+                        
+                        <!-- Row 4: Currency From, Currency To, Exchange Rate -->
+                        <div class="form-field">
+                            <label>Currency From</label>
+                                <select id="fromCurrency">
+                                    <option value="">From Currency</option>
+                                    <option value="USD">USD - US Dollar</option>
+                                    <option value="EUR">EUR - Euro</option>
+                                    <option value="GBP">GBP - British Pound</option>
+                                    <option value="INR">INR - Indian Rupee</option>
+                                    <option value="CNY">CNY - Chinese Yuan</option>
+                                    <option value="JPY">JPY - Japanese Yen</option>
+                                    <option value="KRW">KRW - South Korean Won</option>
+                                    <option value="VND">VND - Vietnamese Dong</option>
+                                    <option value="BDT">BDT - Bangladeshi Taka</option>
+                                    <option value="PKR">PKR - Pakistani Rupee</option>
+                                    <option value="MXN">MXN - Mexican Peso</option>
+                                    <option value="BRL">BRL - Brazilian Real</option>
+                                    <option value="CAD">CAD - Canadian Dollar</option>
+                                    <option value="AUD">AUD - Australian Dollar</option>
+                                    <option value="CHF">CHF - Swiss Franc</option>
+                                    <option value="SGD">SGD - Singapore Dollar</option>
+                                    <option value="HKD">HKD - Hong Kong Dollar</option>
+                                    <option value="THB">THB - Thai Baht</option>
+                                    <option value="IDR">IDR - Indonesian Rupiah</option>
+                                    <option value="MYR">MYR - Malaysian Ringgit</option>
+                                    <option value="PHP">PHP - Philippine Peso</option>
+                                    <option value="TRY">TRY - Turkish Lira</option>
+                                    <option value="ZAR">ZAR - South African Rand</option>
+                                    <option value="AED">AED - UAE Dirham</option>
+                                    <option value="SAR">SAR - Saudi Riyal</option>
+                                </select>
+                        </div>
+                        <div class="form-field">
+                            <label>Currency To</label>
+                            <select id="toCurrency">
+                                    <option value="">To Currency</option>
+                                    <option value="USD" selected>USD - US Dollar</option>
+                                    <option value="EUR">EUR - Euro</option>
+                                    <option value="GBP">GBP - British Pound</option>
+                                    <option value="INR">INR - Indian Rupee</option>
+                                    <option value="CNY">CNY - Chinese Yuan</option>
+                                    <option value="JPY">JPY - Japanese Yen</option>
+                                    <option value="KRW">KRW - South Korean Won</option>
+                                    <option value="VND">VND - Vietnamese Dong</option>
+                                    <option value="BDT">BDT - Bangladeshi Taka</option>
+                                    <option value="PKR">PKR - Pakistani Rupee</option>
+                                    <option value="MXN">MXN - Mexican Peso</option>
+                                    <option value="BRL">BRL - Brazilian Real</option>
+                                    <option value="CAD">CAD - Canadian Dollar</option>
+                                    <option value="AUD">AUD - Australian Dollar</option>
+                                    <option value="CHF">CHF - Swiss Franc</option>
+                                    <option value="SGD">SGD - Singapore Dollar</option>
+                                    <option value="HKD">HKD - Hong Kong Dollar</option>
+                                    <option value="THB">THB - Thai Baht</option>
+                                    <option value="IDR">IDR - Indonesian Rupiah</option>
+                                    <option value="MYR">MYR - Malaysian Ringgit</option>
+                                    <option value="PHP">PHP - Philippine Peso</option>
+                                    <option value="TRY">TRY - Turkish Lira</option>
+                                    <option value="ZAR">ZAR - South African Rand</option>
+                                    <option value="AED">AED - UAE Dirham</option>
+                                    <option value="SAR">SAR - Saudi Riyal</option>
+                                </select>
+                        </div>
+                        <div class="form-field">
+                            <label>Exchange Rate</label>
+                            <input type="number" id="exchangeRate" step="0.0001" value="" placeholder="Enter exchange rate" />
+                        </div>
+                        
+                        <!-- Row 5: FOB Quoted | Total | Difference -->
+                        <div class="form-field fob-quoted-field">
+                            <label>FOB Quoted</label>
+                            <div class="input-with-currency">
+                                <span class="currency-symbol">$</span>
+                                <input type="number" id="fobQuoted" step="0.01" value="" placeholder="0.00" />
+                            </div>
+                        </div>
+                        <div class="form-field">
+                            <label>Total</label>
+                            <div class="input-with-currency">
+                                <span class="currency-symbol">$</span>
+                                <input type="number" id="totalDisplay" step="0.001" value="0.000" placeholder="0.000" readonly style="background: #f5f5f5; padding-left: 25px; color: #000; font-weight: 600;" />
+                            </div>
+                        </div>
+                        <div class="form-field">
+                            <label>Difference (%)</label>
+                            <input type="text" id="differenceDisplay" value="0.000%" placeholder="0.000%" readonly style="background: #f5f5f5; font-weight: bold;" />
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Case Pack Details -->
+                <section class="input-section">
+                    <h3>Case Pack Details</h3>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label>Supplier Case Pack</label>
+                            <input type="number" id="outerCasePack" value="" placeholder="e.g., 12" />
+                        </div>
+                        <div class="form-field">
+                            <label>Warehouse Case Pack</label>
+                            <input type="number" id="innerCasePack" value="" placeholder="e.g., 4" />
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Blend Details -->
+                <section class="input-section">
+                    <h3>Blend Details</h3>
+                    <div style="overflow-x: auto; padding-bottom: 10px;">
+                        <div style="min-width: 500px;">
+                            <!-- Blend Header -->
+                            <div class="blend-header">
+                                <div>Fiber Name</div>
+                                <div>Percentage</div>
+                                <div></div>
+                            </div>
+                            <!-- Blend Rows -->
+                            <div id="blendInputs"></div>
+                            <!-- Blend Total Row -->
+                            <div id="blendTotal" class="blend-total"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-add" onclick="addBlendRow()">+ Add Blend</button>
+                </section>
+
+                <!-- L4.1 Raw Material Costs -->
+                <section class="input-section" id="materialCostsSection">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 15px;">
+                        <h3 style="margin: 0;">L4.1 - Raw Material Costs (Total)</h3>
+                        
+                        <!-- NUMBER OF COMPONENTS (SHOWN WHEN SETS SELECTED) -->
+                        <div id="field-components" style="display: none; flex: 0 0 auto;">
+                            <label style="font-size: 0.9rem; font-weight: 600; color: var(--dark-gray); margin-right: 8px;">Number of Components:</label>
+                            <input type="number" id="numComponents" value="1" min="1" max="10" placeholder="e.g., 3" 
+                                   onchange="generateComponentSections(); generateProcessConsumptionFields();" 
+                                   style="width: 80px; padding: 8px; border: 2px solid var(--walmart-blue); border-radius: 6px; font-size: 1rem; font-weight: bold;" />
+                        </div>
+                        
+                        <div id="materialTotalDisplay" style="font-size: 1.1rem; font-weight: bold; color: var(--walmart-blue); padding: 8px 16px; background: #f0f8ff; border-radius: 6px; border: 2px solid var(--walmart-blue);">Total: $ 0.000 <span style="margin-left: 20px; padding-left: 20px; border-left: 2px solid #0071ce; color: #e67e22;">% of Cost: 0.000%</span></div>
+                    </div>
+                    
+                    <!-- Component Material Sections Container -->
+                    <div id="componentMaterialSections">
+                        <!-- L4.1.1, L4.1.2, etc. will be generated here dynamically -->
+                    </div>
+                    
+                    <!-- Default single material section (for Piece products) -->
+                    <div id="singleMaterialSection">
+                        <!-- Bath Material Header (Dept 20) -->
+                        <div id="bathMaterialTable" class="dept-field dept-20" style="overflow-x: auto; padding-bottom: 10px; display: none;">
+                            <div style="min-width: 1030px;">
+                                <!-- Header Row -->
+                                <div class="material-header">
+                                    <div>Material Name</div>
+                                    <div>Specification</div>
+                                    <div>Ratio %</div>
+                                    <div>Rate/Kg</div>
+                                    <div>Waste%</div>
+                                    <div>$/Lbs</div>
+                                    <div>$/Piece</div>
+                                    <div>% of Cost</div>
+                                    <div>Remarks</div>
+                                    <div></div>
+                                </div>
+                                <!-- Material Rows -->
+                                <div id="materialInputs"></div>
+                                <!-- Total Row -->
+                                <div id="materialTotal" class="material-total"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Bedding Material Header (Dept 22) -->
+                        <div id="beddingMaterialTable" class="dept-field dept-22" style="overflow-x: auto; padding-bottom: 10px; display: none;">
+                            <div style="min-width: 1200px;">
+                                <!-- Header Row for Bedding -->
+                                <div class="material-header" style="grid-template-columns: 120px 150px 100px 100px 80px 90px 90px 90px 150px 40px;">
+                                    <div>Fiber</div>
+                                    <div>Yarn Specification</div>
+                                    <div>Rate/Kg</div>
+                                    <div>Consumption Kg/Pc</div>
+                                    <div>Waste%</div>
+                                    <div>$/Lbs</div>
+                                    <div>$/Piece</div>
+                                    <div>% of Cost</div>
+                                    <div>Remarks</div>
+                                    <div></div>
+                                </div>
+                                <!-- Material Rows -->
+                                <div id="materialInputsBedding"></div>
+                                <!-- Total Row -->
+                                <div id="materialTotalBedding" class="material-total"></div>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-add" onclick="addMaterialRow()">+ Add Material</button>
+                    </div>
+                </section>
+
+                <!-- L4.2 Manufacturing / Process Costs -->
+                <section class="input-section">
+                    <!-- First Row: Title and Total -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <h3 style="margin: 0;">L4.2 - Manufacturing / Process Costs</h3>
+                        <div id="processTotalDisplay" style="font-size: 1.1rem; font-weight: bold; color: var(--walmart-blue); padding: 8px 16px; background: #f0f8ff; border-radius: 6px; border: 2px solid var(--walmart-blue);">Total: $ 0.000 <span style="margin-left: 20px; padding-left: 20px; border-left: 2px solid #0071ce; color: #e67e22;">% of Cost: 0.000%</span></div>
+                    </div>
+                    
+                    <!-- Second Row: Consumption (Bedding Only) -->
+                    <div id="consumption-row" style="display: none; margin-bottom: 15px; padding: 12px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #0071ce;">
+                        <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+                            <label style="font-size: 0.95rem; font-weight: 700; color: #0071ce; margin: 0;">Consumption (Meter/Pc):</label>
+                            
+                            <!-- PIECE: Single Input -->
+                            <div id="consumption-piece-container" style="display: none;">
+                                <input type="number" id="processConsumption" placeholder="0.00" step="0.01" 
+                                       style="width: 90px; padding: 6px; border: 2px solid #0071ce; border-radius: 4px; font-weight: 600; text-align: center;"
+                                       oninput="recalculateAllProcesses(); recalculateAllOverheads();" />
+                            </div>
+                            
+                            <!-- SETS: Component Inputs -->
+                            <div id="consumption-sets-container" style="display: none;">
+                                <div id="processConsumptionInputs" style="display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                                    <!-- Component consumption inputs will be generated here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Bath Process Table (Dept 20) -->
+                    <div id="bathProcessTable" class="dept-field dept-20" style="overflow-x: auto; padding-bottom: 10px; display: none;">
+                        <div style="min-width: 970px;">
+                            <!-- Header Row for Bath (8 columns) -->
+                            <div class="process-header" style="grid-template-columns: 220px 90px 80px 90px 90px 80px 200px 40px;">
+                                <div>Process Name</div>
+                                <div>Rate/Kg</div>
+                                <div>Wastage %</div>
+                                    <div>$ / Lbs</div>
+                                <div>$ / Piece</div>
+                                <div>% of Cost</div>
+                                <div>Remarks</div>
+                                <div></div>
+                            </div>
+                            <!-- Process Rows -->
+                            <div id="processInputs"></div>
+                            <!-- Total Row -->
+                            <div id="processTotal" class="process-total"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Bedding Process Table (Dept 22) -->
+                    <div id="beddingProcessTable" class="dept-field dept-22" style="overflow-x: auto; padding-bottom: 10px; display: none;">
+                        <div style="min-width: 1000px;">
+                            <!-- Header Row for Bedding (8 columns - no Consumption, uses header value) -->
+                            <div class="process-header" style="grid-template-columns: 150px 100px 80px 90px 90px 90px 150px 40px;">
+                                <div>Process Name</div>
+                                <div>Rate/Meter</div>
+                                <div>Wastage %</div>
+                                <div>$ / Lbs</div>
+                                <div>$ / Piece</div>
+                                <div>% of Cost</div>
+                                <div>Remarks</div>
+                                <div></div>
+                            </div>
+                            <!-- Process Rows -->
+                            <div id="processInputsBedding"></div>
+                            <!-- Total Row -->
+                            <div id="processTotalBedding" class="process-total"></div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-add" onclick="addProcessRow()">+ Add Process</button>
+                </section>
+
+                <!-- L4.3 CSP (Cut, Sew & Pack) -->
+                <section class="input-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3 style="margin: 0;">L4.3 - CSP (Cut, Sew & Pack)</h3>
+                        <div id="cspTotalDisplay" style="font-size: 1.1rem; font-weight: bold; color: var(--walmart-blue); padding: 8px 16px; background: #f0f8ff; border-radius: 6px; border: 2px solid var(--walmart-blue);">Total: $ 0.000 <span style="margin-left: 20px; padding-left: 20px; border-left: 2px solid #0071ce; color: #e67e22;">% of Cost: 0.000%</span></div>
+                    </div>
+                    <div style="overflow-x: auto; padding-bottom: 10px;">
+                        <div style="min-width: 970px;">
+                            <!-- Header Row -->
+                            <div class="csp-header">
+                                <div>CSP Name</div>
+                                <div>Rate/Piece</div>
+                                <div>Wastage %</div>
+                                    <div>$ / Lbs</div>
+                                <div>$ / Piece</div>
+                                <div>% of Cost</div>
+                                <div>Remarks</div>
+                                <div></div>
+                            </div>
+                            <!-- CSP Rows -->
+                            <div id="cspInputs"></div>
+                            <!-- Total Row -->
+                            <div id="cspTotal" class="csp-total"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-add" onclick="addCSPRow()">+ Add CSP</button>
+                </section>
+
+                <!-- L4.4 Packaging & Trims -->
+                <section class="input-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3 style="margin: 0;">L4.4 - Packaging & Trims</h3>
+                        <div id="packagingTotalDisplay" style="font-size: 1.1rem; font-weight: bold; color: var(--walmart-blue); padding: 8px 16px; background: #f0f8ff; border-radius: 6px; border: 2px solid var(--walmart-blue);">Total: $ 0.000 <span style="margin-left: 20px; padding-left: 20px; border-left: 2px solid #0071ce; color: #e67e22;">% of Cost: 0.000%</span></div>
+                    </div>
+                    <div style="overflow-x: auto; padding-bottom: 10px;">
+                        <div style="min-width: 970px;">
+                            <!-- Header Row -->
+                            <div class="packaging-header">
+                                <div>Packaging & Trims</div>
+                                <div>Rate/Piece</div>
+                                <div>Wastage %</div>
+                                    <div>$ / Lbs</div>
+                                <div>$ / Piece</div>
+                                <div>% of Cost</div>
+                                <div>Remarks</div>
+                                <div></div>
+                            </div>
+                            <!-- Packaging Rows -->
+                            <div id="packagingInputs"></div>
+                            <!-- Total Row -->
+                            <div id="packagingTotal" class="packaging-total"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-add" onclick="addPackagingRow()">+ Add Packaging</button>
+                </section>
+
+                <!-- L4.5 Over Heads -->
+                <section class="input-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3 style="margin: 0;">L4.5 - Over Heads</h3>
+                        <div id="overheadTotalDisplay" style="font-size: 1.1rem; font-weight: bold; color: var(--walmart-blue); padding: 8px 16px; background: #f0f8ff; border-radius: 6px; border: 2px solid var(--walmart-blue);">Total: $ 0.000 <span style="margin-left: 20px; padding-left: 20px; border-left: 2px solid #0071ce; color: #e67e22;">% of Cost: 0.000%</span></div>
+                    </div>
+                    
+                    <!-- Bath Overhead Table (Dept 20) -->
+                    <div id="bathOverheadTable" class="dept-field dept-20" style="overflow-x: auto; padding-bottom: 10px; display: none;">
+                        <div style="min-width: 970px;">
+                            <!-- Header Row for Bath (7 columns) -->
+                            <div class="overhead-header" style="grid-template-columns: 220px 90px 90px 90px 80px 200px 40px;">
+                                <div>Over Heads</div>
+                                <div>Rate/Kg</div>
+                                    <div>$ / Lbs</div>
+                                <div>$ / Piece</div>
+                                <div>% of Cost</div>
+                                <div>Remarks</div>
+                                <div></div>
+                            </div>
+                            <!-- Overhead Rows -->
+                            <div id="overheadInputs"></div>
+                            <!-- Total Row -->
+                        <div id="overheadTotal" class="overhead-total"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Bedding Overhead Table (Dept 22) -->
+                    <div id="beddingOverheadTable" class="dept-field dept-22" style="overflow-x: auto; padding-bottom: 10px; display: none;">
+                        <div style="min-width: 1000px;">
+                            <!-- Header Row for Bedding (7 columns - no Consumption, uses header value) -->
+                            <div class="overhead-header" style="grid-template-columns: 150px 100px 90px 90px 80px 150px 40px;">
+                                <div>Over Heads</div>
+                                <div>Rate/Meter</div>
+                                <div>$ / Lbs</div>
+                                <div>$ / Piece</div>
+                                <div>% of Cost</div>
+                                <div>Remarks</div>
+                                <div></div>
+                            </div>
+                            <!-- Overhead Rows -->
+                            <div id="overheadInputsBedding"></div>
+                            <!-- Total Row -->
+                            <div id="overheadTotalBedding" class="overhead-total"></div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-add" onclick="addOverheadRow()">+ Add Overhead</button>
+                </section>
+
+                <!-- L4.6 Profit and Govt Incentives -->
+                <section class="input-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3 style="margin: 0;">L4.6 - Profit and Govt Incentives</h3>
+                        <div id="profitTotalDisplay" style="font-size: 1.1rem; font-weight: bold; color: var(--walmart-blue); padding: 8px 16px; background: #f0f8ff; border-radius: 6px; border: 2px solid var(--walmart-blue);">Total: $ 0.000 <span style="margin-left: 20px; padding-left: 20px; border-left: 2px solid #0071ce; color: #e67e22;">% of Cost: 0.000%</span></div>
+                    </div>
+                    <div style="overflow-x: auto; padding-bottom: 10px;">
+                        <div style="min-width: 970px;">
+                            <!-- Header Row -->
+                            <div class="profit-header">
+                                <div>Profit / Incentives</div>
+                                <div>Rate/Piece</div>
+                                    <div>$ / Lbs</div>
+                                <div>$ / Piece</div>
+                                <div>% of Cost</div>
+                                <div>Remarks</div>
+                                <div></div>
+                            </div>
+                            <!-- Profit Rows -->
+                            <div id="profitInputs"></div>
+                            <!-- Total Row -->
+                            <div id="profitTotal" class="profit-total"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-add" onclick="addProfitRow()">+ Add Profit/Incentive</button>
+                    
+                    <!-- Defective Allowance (After Profit Rows) -->
+                    <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 8px; border: 2px solid #ffc107;">
+                        <div style="display: grid; grid-template-columns: 200px 150px 1fr; gap: 15px; align-items: center;">
+                            <div>
+                                <label style="font-weight: 600; color: #856404; display: block; margin-bottom: 5px;">Defective Allowance %</label>
+                                <div class="input-with-symbol">
+                                    <input type="number" id="defectiveAllowance" step="0.1" min="0" max="100" placeholder="e.g., 3" oninput="calculateDefectiveAllowance()" style="padding: 8px 25px 8px 8px; border: 2px solid #ffc107; border-radius: 4px; width: 100%; font-size: 0.95rem; font-weight: 600;" />
+                                    <span class="symbol-right">%</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label style="font-weight: 600; color: #856404; display: block; margin-bottom: 5px;">Allowance Amount</label>
+                                <div class="input-with-symbol">
+                                    <span class="symbol-left">$</span>
+                                    <input type="number" id="defectiveAllowanceAmount" readonly style="padding: 8px 8px 8px 25px; border: 2px solid #ffc107; border-radius: 4px; width: 100%; background: #fffbf0; font-weight: 600; color: #856404;" placeholder="Auto-calculated" />
+                                </div>
+                            </div>
+                            <div style="position: relative; display: inline-block;">
+                                <span class="tooltip-icon" style="font-size: 1.5rem; cursor: help;">💡</span>
+                                <div class="tooltip-content" style="display: none; position: absolute; left: 30px; top: -10px; width: 280px; padding: 10px; background: #fff3cd; border: 2px solid #ffc107; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-size: 0.85rem; color: #856404; z-index: 1000;">
+                                    <strong>Defective Allowance:</strong> Enter the desired percentage of the <u>final grand total</u>. The dollar amount is automatically calculated to ensure it equals exactly this percentage in the output.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="action-buttons" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn btn-primary btn-large" onclick="calculate()">🧮 Calculate</button>
+                    <button class="btn btn-secondary" onclick="resetForm()">🔄 Reset</button>
+                    <button class="btn btn-primary" id="btnPreview" onclick="showPreview()">👁️ Preview</button>
+                    <button class="btn btn-secondary" id="btnPrint" onclick="printOutput()">🖨️ Print</button>
+                    <button class="btn btn-secondary" id="btnPDF" onclick="exportToPDF()">📄 PDF</button>
+                    <button class="btn btn-secondary" id="btnExcel" onclick="exportToExcel()">📊 Excel</button>
+                    <button class="btn btn-secondary" id="btnPowerPoint" onclick="exportToPowerPoint()">📊 PowerPoint</button>
+                </div>
+            </div>
+
+            <!-- Hidden Output Panel (shown in modal) -->
+            <div class="a4-output-panel" id="outputPanel" style="display: none;">
+                <div class="a4-sheet">
+                    <!-- Single Line Header -->
+                    <div class="output-header-compact">
+                        <h2 style="margin: 0; color: #0071ce; font-size: 1.2rem;">Cost Analysis Report</h2>
+                        <div id="outputDateTime" style="font-size: 0.75rem; color: #666;">
+                            <!-- Date and time will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- Top Section - Two Column Layout -->
+                    <div class="output-main-grid">
+                        <!-- Left Column: Program Details + L2 + L3 -->
+                        <div class="output-left">
+                            <!-- Program Details -->
+                            <div class="output-box">
+                                <h4 class="output-box-title">Program Details</h4>
+                                <div id="programDetails" class="output-box-content"></div>
+                            </div>
+
+                            <!-- L2 Summary -->
+                            <div class="output-box">
+                                <h4 class="output-box-title">L2 - Cost Summary</h4>
+                                <div id="l2SummaryOutput" class="output-box-content"></div>
+                            </div>
+
+                            <!-- L3 Breakdown -->
+                            <div class="output-box">
+                                <h4 class="output-box-title">L3 - Category Breakdown</h4>
+                                <div id="l3BreakdownOutput" class="output-box-content"></div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Pie Chart (half sheet height) -->
+                        <div class="output-right">
+                            <div class="output-box" style="max-height: 400px; overflow: hidden;">
+                                <h4 class="output-box-title">L4 Cost Distribution</h4>
+                                <div style="display: flex; flex-direction: column; align-items: center; padding: 5px;">
+                                    <canvas id="costPieChart" width="280" height="240" style="border: 1px solid #ddd; border-radius: 6px; background: #fff; max-width: 100%;"></canvas>
+                                    <div id="pieChartLegend" style="margin-top: 5px; width: 100%; font-size: 0.5rem;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- L4 Section - Full Width Below -->
+                    <div class="output-box" style="margin-top: 6px;">
+                        <h4 class="output-box-title" style="font-size: 0.75rem; padding: 4px 8px;">L4 - Section Breakdown</h4>
+                        <div id="l4DetailsOutput" class="output-box-content" style="padding: 4px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Output Preview Modal -->
+    <div id="previewModal" class="preview-modal">
+        <div class="preview-modal-overlay" onclick="closePreview()"></div>
+        <div class="preview-modal-content">
+            <div class="preview-modal-header">
+                <h2 style="margin: 0; color: #0071ce;">Cost Analysis Preview</h2>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button class="btn btn-secondary btn-small" onclick="printOutput()">🖨️ Print</button>
+                    <button class="btn btn-secondary btn-small" onclick="exportToPDF()">📄 PDF</button>
+                    <button class="btn btn-secondary btn-small" onclick="closePreview()">✕ Close</button>
+                </div>
+            </div>
+            <div class="preview-modal-body" id="previewContent">
+                <!-- A4 sheet will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.min.js"></script>
+    
+    <script src="js/calculator.js?v=20260123z"></script>
+    <script src="js/output.js?v=20260123z"></script>
+    <script src="js/ui.js?v=20260123z"></script>
+    <script src="js/exports-new.js?v=20260123z"></script>
+    <script src="js/department-data.js"></script>
+    
+    <script>
+        // Toggle Number of Components field based on Piece/Sets selection
+        function toggleComponentsField() {
+            const productType = document.getElementById('productType').value;
+            const componentsField = document.getElementById('field-components');
+            const numComponents = document.getElementById('numComponents');
+            const ppwLabel = document.getElementById('ppw-label');
+            const ppwInput = document.getElementById('ppw');
+            const threadCountLabel = document.getElementById('threadCount-label');
+            const threadCountInput = document.getElementById('threadCount');
+            const deptNumber = document.getElementById('deptNumber')?.value;
+            
+            if (productType === 'Sets') {
+                componentsField.style.display = 'block';
+                
+                // Update label based on department
+                if (deptNumber === '20') {
+                    // Bath: Total Set Weight
+                    if (ppwLabel) ppwLabel.textContent = 'Total Set Weight (grams)';
+                    if (ppwInput) {
+                        ppwInput.readOnly = true;
+                        ppwInput.style.background = '#f0f0f0';
+                        ppwInput.style.cursor = 'not-allowed';
+                        ppwInput.placeholder = 'Auto-calculated';
+                    }
+                } else if (deptNumber === '22') {
+                    // Bedding: Average Set Thread Count
+                    if (threadCountLabel) threadCountLabel.textContent = 'Average Set Thread Count';
+                    if (threadCountInput) {
+                        threadCountInput.readOnly = true;
+                        threadCountInput.style.background = '#f0f0f0';
+                        threadCountInput.style.cursor = 'not-allowed';
+                        threadCountInput.placeholder = 'Auto-calculated';
+                    }
+                }
+                
+                generateComponentSections(); // Generate component sections
+                console.log('✅ Sets selected - Number of Components field shown');
+                
+                // Update department fields to hide Ends/Inch and Picks/Inch for Sets
+                if (typeof updateDepartmentFields === 'function') {
+                    updateDepartmentFields();
+                }
+                
+                // Update Consumption fields for Bedding L4.2
+                if (typeof generateProcessConsumptionFields === 'function') {
+                    generateProcessConsumptionFields();
+                }
+            } else {
+                componentsField.style.display = 'none';
+                numComponents.value = '1'; // Reset to 1 for Piece
+                
+                // Reset labels based on department
+                if (deptNumber === '20') {
+                    if (ppwLabel) ppwLabel.textContent = 'Product Weight (grams)';
+                    if (ppwInput) {
+                        ppwInput.readOnly = false;
+                        ppwInput.style.background = '';
+                        ppwInput.style.cursor = '';
+                        ppwInput.placeholder = 'e.g., 480';
+                    }
+                } else if (deptNumber === '22') {
+                    if (threadCountLabel) threadCountLabel.textContent = 'Thread Count';
+                    if (threadCountInput) {
+                        threadCountInput.readOnly = false;
+                        threadCountInput.style.background = '';
+                        threadCountInput.style.cursor = '';
+                        threadCountInput.placeholder = 'e.g., 300';
+                    }
+                }
+                
+                showSingleMaterialSection(); // Show single section
+                
+                // Update department fields to show Ends/Inch and Picks/Inch for Piece
+                if (typeof updateDepartmentFields === 'function') {
+                    updateDepartmentFields();
+                }
+                
+                // Update Consumption fields for Bedding L4.2
+                if (typeof generateProcessConsumptionFields === 'function') {
+                    generateProcessConsumptionFields();
+                }
+                console.log('✅ Piece selected - Components field hidden');
+            }
+        }
+        
+        // Show single material section (for Piece products)
+        function showSingleMaterialSection() {
+            document.getElementById('singleMaterialSection').style.display = 'block';
+            document.getElementById('componentMaterialSections').style.display = 'none';
+            console.log('✅ Showing single material section');
+        }
+        
+        // Generate component material sections with name fields
+        function generateComponentSections() {
+            const productType = document.getElementById('productType').value;
+            const numComponents = parseInt(document.getElementById('numComponents').value) || 1;
+            
+            if (productType !== 'Sets' || numComponents < 2) {
+                showSingleMaterialSection();
+                return;
+            }
+            
+            // Hide single section, show component sections
+            document.getElementById('singleMaterialSection').style.display = 'none';
+            const componentContainer = document.getElementById('componentMaterialSections');
+            componentContainer.style.display = 'block';
+            componentContainer.innerHTML = ''; // Clear existing
+            
+            console.log(`📦 Generating ${numComponents} component sections with name fields...`);
+            
+            // Generate a section for each component
+            for (let i = 1; i <= numComponents; i++) {
+                const section = createComponentSection(i);
+                componentContainer.appendChild(section);
+            }
+            
+            console.log(`✅ Created ${numComponents} component material sections`);
+        }
+        
+        // Create a single component material section with name field in header
+        function createComponentSection(componentNum) {
+            const section = document.createElement('div');
+            section.className = 'component-material-section';
+            section.id = `component-section-${componentNum}`;
+            section.style.marginBottom = '30px';
+            section.style.padding = '20px';
+            section.style.border = '2px solid #e0e0e0';
+            section.style.borderRadius = '8px';
+            section.style.background = '#fafafa';
+            
+            // Get department to show appropriate fields
+            const deptNumber = document.getElementById('deptNumber')?.value;
+            
+            let departmentFields = '';
+            
+            if (deptNumber === '20') {
+                // Bath: GSM + Product Weight
+                departmentFields = `
+                    <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+                        <label style="font-weight: 600; color: #0071ce; white-space: nowrap;">GSM:</label>
+                        <input type="number" id="componentGSM-${componentNum}" placeholder="450" 
+                               style="padding: 6px 10px; border: 2px solid #0071ce; border-radius: 4px; width: 90px; font-weight: 600; color: #0071ce;" />
+                    </div>
+                    
+                    <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+                        <label style="font-weight: 600; color: #0071ce; white-space: nowrap;">Product Weight (grams):</label>
+                        <input type="number" id="componentWeight-${componentNum}" placeholder="900" 
+                               oninput="recalculateComponentMaterials(${componentNum})" 
+                               style="padding: 6px 10px; border: 2px solid #0071ce; border-radius: 4px; width: 100px; font-weight: 600; color: #0071ce;" />
+                    </div>
+                `;
+            } else if (deptNumber === '22') {
+                // Bedding: Ends/Inch + Picks/Inch + Thread Count (formula)
+                departmentFields = `
+                    <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+                        <label style="font-weight: 600; color: #0071ce; white-space: nowrap;">Ends/Inch:</label>
+                        <input type="number" id="componentEnds-${componentNum}" placeholder="200" 
+                               oninput="calculateComponentThreadCount(${componentNum})" 
+                               style="padding: 6px 10px; border: 2px solid #0071ce; border-radius: 4px; width: 90px; font-weight: 600; color: #0071ce;" />
+                    </div>
+                    
+                    <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+                        <label style="font-weight: 600; color: #0071ce; white-space: nowrap;">Picks/Inch:</label>
+                        <input type="number" id="componentPicks-${componentNum}" placeholder="180" 
+                               oninput="calculateComponentThreadCount(${componentNum})" 
+                               style="padding: 6px 10px; border: 2px solid #0071ce; border-radius: 4px; width: 90px; font-weight: 600; color: #0071ce;" />
+                    </div>
+                    
+                    <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+                        <label style="font-weight: 600; color: #0071ce; white-space: nowrap;">Thread Count:</label>
+                        <input type="number" id="componentWeight-${componentNum}" placeholder="Auto" 
+                               readonly 
+                               style="padding: 6px 10px; border: 2px solid #0071ce; border-radius: 4px; width: 100px; font-weight: 600; color: #0071ce; background: #f0f0f0; cursor: not-allowed;" />
+                    </div>
+                `;
+            }
+            
+            // Component name placeholder suggestions based on department
+            let namePlaceholder = 'Component name';
+            if (deptNumber === '20') {
+                // Bath: Bath towel, Hand towel, Wash cloth
+                const bathNames = ['Bath towel', 'Hand towel', 'Wash cloth', 'Face towel', 'Bath mat'];
+                namePlaceholder = bathNames[componentNum - 1] || 'Bath towel';
+            } else if (deptNumber === '22') {
+                // Bedding: Fitted Sheet, Flat Sheet, Pillowcase
+                const beddingNames = ['Fitted Sheet', 'Flat Sheet', 'Pillowcase', 'Pillowcase', 'Duvet Cover'];
+                namePlaceholder = beddingNames[componentNum - 1] || 'Fitted Sheet';
+            }
+            
+            section.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; gap: 10px; padding: 10px; background: #f8f9fa; border-radius: 8px; overflow-x: auto;">
+                    <!-- All in one row - no wrapping -->
+                    <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0;">
+                        <h4 style="margin: 0; color: var(--walmart-blue); white-space: nowrap; flex-shrink: 0;">L4.1.${componentNum} - Component ${componentNum}:</h4>
+                        <input type="text" id="componentName${componentNum}" placeholder="${namePlaceholder}" 
+                               oninput="generateProcessConsumptionFields();"
+                               style="padding: 8px 12px; border: 2px solid #0071ce; border-radius: 6px; font-size: 0.95rem; font-weight: 600; color: #333; width: 150px; flex-shrink: 0;" />
+                        
+                        ${departmentFields}
+                    </div>
+                    
+                    <div id="materialTotalDisplay-${componentNum}" style="font-size: 1rem; font-weight: bold; color: #666; padding: 8px 16px; background: white; border-radius: 6px; border: 2px solid #ddd; white-space: nowrap; flex-shrink: 0;">
+                        Total: $ 0.000
+                    </div>
+                </div>
+                <div style="overflow-x: auto; padding-bottom: 10px;">
+                    <div style="min-width: ${deptNumber === '22' ? '1200px' : '1030px'};">
+                        <!-- Header Row (Department-specific) -->
+                        <div class="material-header" style="${deptNumber === '22' ? 'grid-template-columns: 120px 150px 100px 100px 80px 90px 90px 90px 150px 40px;' : ''}">
+                            ${deptNumber === '22' ? `
+                                <div>Fiber</div>
+                                <div>Yarn Specification</div>
+                                <div>Rate/Kg</div>
+                                <div>Consumption Kg/Pc</div>
+                                <div>Waste%</div>
+                                <div>$/Lbs</div>
+                                <div>$/Piece</div>
+                                <div>% of Cost</div>
+                                <div>Remarks</div>
+                                <div></div>
+                            ` : `
+                                <div>Material Name</div>
+                                <div>Specification</div>
+                                <div>Ratio %</div>
+                                <div>Rate/Kg</div>
+                                <div>Waste%</div>
+                                <div>$/Lbs</div>
+                                <div>$/Piece</div>
+                                <div>% of Cost</div>
+                                <div>Remarks</div>
+                                <div></div>
+                            `}
+                        </div>
+                        <!-- Material Rows -->
+                        <div id="materialInputs-${componentNum}"></div>
+                        <!-- Total Row -->
+                        <div id="materialTotal-${componentNum}" class="material-total"></div>
+                    </div>
+                </div>
+                <button class="btn btn-add" onclick="addMaterialRowToComponent(${componentNum})">+ Add Material to Component ${componentNum}</button>
+            `;
+            
+            return section;
+        }
+        
+        // Counter for component material rows
+        let componentMaterialCounters = {};
+        
+        // Add material row to specific component
+        function addMaterialRowToComponent(componentNum) {
+            console.log(`Adding material to component ${componentNum}`);
+            
+            // Initialize counter for this component if not exists
+            if (!componentMaterialCounters[componentNum]) {
+                componentMaterialCounters[componentNum] = 0;
+            }
+            componentMaterialCounters[componentNum]++;
+            
+            const container = document.getElementById(`materialInputs-${componentNum}`);
+            if (!container) {
+                console.error(`Container materialInputs-${componentNum} not found!`);
+                return;
+            }
+            
+            const deptNumber = document.getElementById('deptNumber')?.value;
+            const rowId = `material-c${componentNum}-${componentMaterialCounters[componentNum]}`;
+            const currencySymbol = '$';
+            
+            const row = document.createElement('div');
+            row.className = 'material-row';
+            row.id = rowId;
+            
+            if (deptNumber === '22') {
+                // BEDDING: Fiber dropdown + Consumption Kg/Pc
+                row.style.display = 'grid';
+                row.style.gridTemplateColumns = '120px 150px 100px 100px 80px 90px 90px 90px 150px 40px';
+                row.style.gap = '8px';
+                row.style.marginBottom = '8px';
+                row.innerHTML = `
+                    <select data-material="fiber" data-component="${componentNum}" data-row-id="${rowId}" onchange="handleComponentFiberChange('${rowId}', ${componentNum})" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        <option value="">Select Fiber</option>
+                        <option value="Cotton">Cotton</option>
+                        <option value="Polyester">Polyester</option>
+                        <option value="Blends">Blends</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <input type="text" placeholder="Yarn Spec" data-material="yarnspec" data-component="${componentNum}" data-row-id="${rowId}" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;" />
+                    <div class="input-with-symbol">
+                        <span class="symbol-left">${currencySymbol}</span>
+                        <input type="number" step="0.01" placeholder="0.00" data-material="ratekg" data-component="${componentNum}" data-row-id="${rowId}" oninput="calculateComponentMaterialRow('${rowId}', ${componentNum})" style="padding-left: 25px;" />
+                    </div>
+                    <input type="number" step="0.001" placeholder="Kg/Pc" data-material="consumption" data-component="${componentNum}" data-row-id="${rowId}" oninput="calculateComponentMaterialRow('${rowId}', ${componentNum})" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;" />
+                    <div class="input-with-symbol">
+                        <input type="number" step="0.01" placeholder="0.00" data-material="waste" data-component="${componentNum}" data-row-id="${rowId}" oninput="calculateComponentMaterialRow('${rowId}', ${componentNum})" style="padding-right: 25px;" />
+                        <span class="symbol-right">%</span>
+                    </div>
+                    <div class="input-with-symbol">
+                        <span class="symbol-left">$</span>
+                        <input type="number" step="0.0001" placeholder="0.0000" data-material="dollarlbs" data-component="${componentNum}" data-row-id="${rowId}" readonly style="padding-left: 20px; background: #f5f5f5;" />
+                    </div>
+                    <div class="input-with-symbol">
+                        <span class="symbol-left">$</span>
+                        <input type="number" step="0.0001" placeholder="0.0000" data-material="dollarpiece" data-component="${componentNum}" data-row-id="${rowId}" readonly style="padding-left: 20px; background: #f5f5f5;" />
+                    </div>
+                    <div class="input-with-symbol">
+                        <input type="number" step="0.01" placeholder="0.00" data-material="percent" data-component="${componentNum}" data-row-id="${rowId}" readonly style="padding-right: 25px; background: #f5f5f5;" />
+                        <span class="symbol-right">%</span>
+                    </div>
+                    <input type="text" placeholder="Remarks" data-material="remarks" data-component="${componentNum}" data-row-id="${rowId}" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;" />
+                    <button class="btn-remove" onclick="removeComponentMaterialRow('${rowId}', ${componentNum})" style="background: #e74c3c; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 18px; width: 30px; height: 30px;">×</button>
+                `;
+            } else {
+                // BATH: Original structure with Ratio%
+                row.innerHTML = `
+                    <input type="text" placeholder="Material name" data-material="name" data-component="${componentNum}" data-row-id="${rowId}" />
+                    <input type="text" placeholder="Specification" data-material="spec" data-component="${componentNum}" data-row-id="${rowId}" />
+                    <div class="input-with-symbol">
+                        <input type="number" step="0.01" placeholder="0.00" data-material="ratio" data-component="${componentNum}" data-row-id="${rowId}" oninput="calculateComponentMaterialRow('${rowId}', ${componentNum})" style="padding-right: 25px;" />
+                        <span class="symbol-right">%</span>
+                    </div>
+                    <div class="input-with-symbol">
+                        <span class="symbol-left">${currencySymbol}</span>
+                        <input type="number" step="0.01" placeholder="0.00" data-material="ratekg" data-component="${componentNum}" data-row-id="${rowId}" oninput="calculateComponentMaterialRow('${rowId}', ${componentNum})" style="padding-left: 25px;" />
+                    </div>
+                    <div class="input-with-symbol">
+                        <input type="number" step="0.01" placeholder="0.00" data-material="waste" data-component="${componentNum}" data-row-id="${rowId}" oninput="calculateComponentMaterialRow('${rowId}', ${componentNum})" style="padding-right: 25px;" />
+                        <span class="symbol-right">%</span>
+                    </div>
+                    <div class="input-with-symbol">
+                        <span class="symbol-left">$</span>
+                        <input type="number" step="0.0001" placeholder="0.0000" data-material="dollarlbs" data-component="${componentNum}" data-row-id="${rowId}" readonly style="padding-left: 20px;" />
+                    </div>
+                    <div class="input-with-symbol">
+                        <span class="symbol-left">$</span>
+                        <input type="number" step="0.0001" placeholder="0.0000" data-material="dollarpiece" data-component="${componentNum}" data-row-id="${rowId}" readonly style="padding-left: 20px;" />
+                    </div>
+                    <div class="input-with-symbol">
+                        <input type="number" step="0.01" placeholder="0.00" data-material="percent" data-component="${componentNum}" data-row-id="${rowId}" readonly style="padding-right: 25px;" />
+                        <span class="symbol-right">%</span>
+                    </div>
+                    <input type="text" placeholder="Remarks" data-material="remarks" data-component="${componentNum}" data-row-id="${rowId}" />
+                    <button class="btn-remove" onclick="removeComponentMaterialRow('${rowId}', ${componentNum})">×</button>
+                `;
+            }
+            
+            container.appendChild(row);
+            console.log(`Material row added to component ${componentNum}:`, rowId);
+        }
+        
+        // Remove material row from component
+        function removeComponentMaterialRow(rowId, componentNum) {
+            const row = document.getElementById(rowId);
+            if (row) {
+                row.remove();
+                calculateComponentTotal(componentNum);
+                console.log(`Removed material row ${rowId} from component ${componentNum}`);
+            }
+        }
+        
+        // Handle Fiber dropdown change for component material rows
+        function handleComponentFiberChange(rowId, componentNum) {
+            const row = document.getElementById(rowId);
+            if (!row) return;
+            
+            const fiberSelect = row.querySelector('[data-material="fiber"]');
+            if (!fiberSelect) return;
+            
+            const selectedValue = fiberSelect.value;
+            let customInput = row.querySelector('.fiber-custom-input');
+            
+            if (selectedValue === 'Blends' || selectedValue === 'Other') {
+                if (!customInput) {
+                    customInput = document.createElement('input');
+                    customInput.type = 'text';
+                    customInput.className = 'fiber-custom-input';
+                    customInput.placeholder = selectedValue === 'Blends' ? 'e.g., 60/40 Cotton/Poly' : 'Enter fiber type';
+                    customInput.style.cssText = 'padding: 8px; border: 1px solid #0071ce; border-radius: 4px; margin-left: 5px; width: 110px;';
+                    customInput.dataset.material = 'fiberCustom';
+                    customInput.dataset.component = componentNum;
+                    customInput.dataset.rowId = rowId;
+                    fiberSelect.parentNode.appendChild(customInput);
+                } else {
+                    customInput.placeholder = selectedValue === 'Blends' ? 'e.g., 60/40 Cotton/Poly' : 'Enter fiber type';
+                }
+                customInput.style.display = 'inline-block';
+            } else {
+                if (customInput) {
+                    customInput.style.display = 'none';
+                }
+            }
+        }
+        
+        // Calculate material row for component using component-specific weight
+        function calculateComponentMaterialRow(rowId, componentNum) {
+            try {
+                const row = document.getElementById(rowId);
+                if (!row) return;
+                
+                const deptNumber = document.getElementById('deptNumber')?.value;
+                const rateKg = parseFloat(row.querySelector('[data-material="ratekg"]')?.value) || 0;
+                const wastePercent = parseFloat(row.querySelector('[data-material="waste"]')?.value) || 0;
+                const exchangeRate = parseFloat(document.getElementById('exchangeRate')?.value) || 1;
+                
+                const wasteFactor = 1 + (wastePercent / 100);
+                let dollarLbs, dollarPiece;
+                
+                if (deptNumber === '22') {
+                    // BEDDING: Use Consumption Kg/Pc
+                    const consumptionKgPc = parseFloat(row.querySelector('[data-material="consumption"]')?.value) || 0;
+                    
+                    // $/Lbs = (Rate/Kg × Waste Factor) ÷ (Exchange Rate × 2.2046)
+                    dollarLbs = (rateKg * wasteFactor) / (exchangeRate * 2.2046);
+                    
+                    // $/Piece = (Consumption Kg/Pc × Rate/Kg × Waste Factor) ÷ Exchange Rate
+                    dollarPiece = (consumptionKgPc * rateKg * wasteFactor) / exchangeRate;
+                    
+                } else {
+                    // BATH: Use Ratio% and component weight
+                    const ratioPercent = parseFloat(row.querySelector('[data-material="ratio"]')?.value) || 0;
+                    const componentWeight = parseFloat(document.getElementById(`componentWeight-${componentNum}`)?.value) || 0;
+                    
+                    dollarLbs = (rateKg * wasteFactor) / (exchangeRate * 2.2046);
+                    const ppwKg = componentWeight / 1000;
+                    const ratioFactor = ratioPercent / 100;
+                    dollarPiece = (rateKg * ppwKg * ratioFactor * wasteFactor) / exchangeRate;
+                }
+                
+                row.querySelector('[data-material="dollarlbs"]').value = dollarLbs.toFixed(4);
+                row.querySelector('[data-material="dollarpiece"]').value = dollarPiece.toFixed(4);
+                
+                calculateComponentTotal(componentNum);
+            } catch (error) {
+                console.error(`Error calculating component material row ${rowId}:`, error);
+            }
+        }
+        
+        // Recalculate all materials for a component when weight changes
+        function recalculateComponentMaterials(componentNum) {
+            const container = document.getElementById(`materialInputs-${componentNum}`);
+            if (!container) return;
+            
+            const rows = container.querySelectorAll('.material-row');
+            rows.forEach(row => {
+                const rowId = row.id;
+                calculateComponentMaterialRow(rowId, componentNum);
+            });
+            
+            // Also update Total Set Weight
+            calculateTotalSetWeight();
+        }
+        
+        // Calculate Thread Count for a Bedding component (Ends/Inch + Picks/Inch)
+        function calculateComponentThreadCount(componentNum) {
+            const endsPerInch = parseFloat(document.getElementById(`componentEnds-${componentNum}`)?.value) || 0;
+            const picksPerInch = parseFloat(document.getElementById(`componentPicks-${componentNum}`)?.value) || 0;
+            
+            // Thread Count = Ends/Inch + Picks/Inch
+            const threadCount = endsPerInch + picksPerInch;
+            
+            // Update component thread count field
+            const threadCountField = document.getElementById(`componentWeight-${componentNum}`);
+            if (threadCountField) {
+                threadCountField.value = threadCount;
+                console.log(`✅ Component ${componentNum} Thread Count: ${endsPerInch} + ${picksPerInch} = ${threadCount}`);
+            }
+            
+            // Recalculate materials and average
+            recalculateComponentMaterials(componentNum);
+        }
+        
+        // Calculate Total Set Weight (Bath) or Average Thread Count (Bedding) from all components
+        function calculateTotalSetWeight() {
+            const productType = document.getElementById('productType')?.value;
+            if (productType !== 'Sets') return;
+            
+            const deptNumber = document.getElementById('deptNumber')?.value;
+            const numComponents = parseInt(document.getElementById('numComponents')?.value) || 1;
+            
+            // Update appropriate field based on department
+            if (deptNumber === '20') {
+                // Bath: Sum all component weights
+                let totalWeight = 0;
+                for (let i = 1; i <= numComponents; i++) {
+                    const componentWeight = parseFloat(document.getElementById(`componentWeight-${i}`)?.value) || 0;
+                    totalWeight += componentWeight;
+                }
+                
+                const ppwInput = document.getElementById('ppw');
+                if (ppwInput) {
+                    ppwInput.value = totalWeight;
+                    console.log(`✅ Total Set Weight calculated: ${totalWeight}g`);
+                }
+            } else if (deptNumber === '22') {
+                // Bedding: Average all component thread counts
+                let totalThreadCount = 0;
+                let validComponents = 0;
+                
+                for (let i = 1; i <= numComponents; i++) {
+                    const componentThreadCount = parseFloat(document.getElementById(`componentWeight-${i}`)?.value) || 0;
+                    if (componentThreadCount > 0) {
+                        totalThreadCount += componentThreadCount;
+                        validComponents++;
+                    }
+                }
+                
+                const averageThreadCount = validComponents > 0 ? Math.round(totalThreadCount / validComponents) : 0;
+                
+                const threadCountInput = document.getElementById('threadCount');
+                if (threadCountInput) {
+                    threadCountInput.value = averageThreadCount;
+                    console.log(`✅ Average Set Thread Count calculated: ${averageThreadCount} (from ${validComponents} components)`);
+                }
+            }
+        }
+        
+        // Calculate total for a component
+        function calculateComponentTotal(componentNum) {
+            const container = document.getElementById(`materialInputs-${componentNum}`);
+            if (!container) return;
+            
+            const deptNumber = document.getElementById('deptNumber')?.value;
+            let total = 0;
+            let totalConsumption = 0;
+            let totalRatio = 0;
+            
+            // First pass: Calculate totals
+            const rows = container.querySelectorAll('.material-row');
+            rows.forEach(row => {
+                const dollarPiece = parseFloat(row.querySelector('[data-material="dollarpiece"]')?.value) || 0;
+                total += dollarPiece;
+                
+                // Department-specific totals
+                if (deptNumber === '22') {
+                    const consumption = parseFloat(row.querySelector('[data-material="consumption"]')?.value) || 0;
+                    totalConsumption += consumption;
+                } else {
+                    const ratio = parseFloat(row.querySelector('[data-material="ratio"]')?.value) || 0;
+                    totalRatio += ratio;
+                }
+            });
+            
+            // Second pass: Calculate % of cost for each row
+            rows.forEach(row => {
+                const dollarPiece = parseFloat(row.querySelector('[data-material="dollarpiece"]')?.value) || 0;
+                const percent = total > 0 ? (dollarPiece / total * 100) : 0;
+                const percentField = row.querySelector('[data-material="percent"]');
+                if (percentField) {
+                    percentField.value = percent.toFixed(2);
+                }
+            });
+            
+            // Update component total display
+            const totalDisplay = document.getElementById(`materialTotalDisplay-${componentNum}`);
+            if (totalDisplay) {
+                totalDisplay.textContent = `Total: $ ${total.toFixed(3)}`;
+            }
+            
+            // Update component total row
+            const totalRow = document.getElementById(`materialTotal-${componentNum}`);
+            if (totalRow) {
+                // Calculate total percentage (should be 100%)
+                let totalPercent = 0;
+                rows.forEach(row => {
+                    const percent = parseFloat(row.querySelector('[data-material="percent"]')?.value) || 0;
+                    totalPercent += percent;
+                });
+                const costColor = Math.abs(totalPercent - 100) < 0.01 ? '#27ae60' : '#e74c3c';
+                const roundedPercent = Math.round(totalPercent);
+                
+                if (deptNumber === '22') {
+                    // Bedding component total
+                    totalRow.innerHTML = `
+                        <div style="text-align: left; font-size: 0.9rem; font-weight: bold;">TOTAL</div>
+                        <div>-</div>
+                        <div>-</div>
+                        <div>${totalConsumption.toFixed(3)} kg</div>
+                        <div>-</div>
+                        <div>-</div>
+                        <div style="font-weight: bold;">$ ${total.toFixed(4)}</div>
+                        <div style="background: ${costColor}; padding: 6px; border-radius: 4px; color: white; font-weight: bold;">${roundedPercent} %</div>
+                        <div>-</div>
+                        <div></div>
+                    `;
+                    totalRow.style.display = 'grid';
+                    totalRow.style.gridTemplateColumns = '120px 150px 100px 100px 80px 90px 90px 90px 150px 40px';
+                    totalRow.style.gap = '8px';
+                    totalRow.style.padding = '10px 0';
+                    totalRow.style.borderTop = '2px solid #0071ce';
+                } else {
+                    // Bath component total
+                    const ratioColor = Math.abs(totalRatio - 100) < 0.01 ? '#27ae60' : '#e74c3c';
+                    totalRow.innerHTML = `
+                        <div style="text-align: left; font-size: 0.9rem; font-weight: bold;">TOTAL</div>
+                        <div>-</div>
+                        <div style="background: ${ratioColor}; padding: 6px; border-radius: 4px; color: white; font-weight: bold;">${totalRatio.toFixed(2)} %</div>
+                        <div>-</div>
+                        <div>-</div>
+                        <div>-</div>
+                        <div style="font-weight: bold;">$ ${total.toFixed(4)}</div>
+                        <div style="background: ${costColor}; padding: 6px; border-radius: 4px; color: white; font-weight: bold;">${roundedPercent} %</div>
+                        <div>-</div>
+                        <div></div>
+                    `;
+                }
+            }
+            
+            // Update grand total (L4.1)
+            updateGrandMaterialTotal();
+            
+            console.log(`Component ${componentNum} total: $${total.toFixed(3)}, % of cost totals: ${totalPercent.toFixed(1)}%`);
+        }
+        
+        // Update grand total from all components
+        function updateGrandMaterialTotal() {
+            const productType = document.getElementById('productType')?.value;
+            
+            if (productType === 'Sets') {
+                // Sum all component totals
+                let grandTotal = 0;
+                const numComponents = parseInt(document.getElementById('numComponents')?.value) || 1;
+                
+                for (let i = 1; i <= numComponents; i++) {
+                    const container = document.getElementById(`materialInputs-${i}`);
+                    if (container) {
+                        const rows = container.querySelectorAll('.material-row');
+                        rows.forEach(row => {
+                            const dollarPiece = parseFloat(row.querySelector('[data-material="dollarpiece"]')?.value) || 0;
+                            grandTotal += dollarPiece;
+                        });
+                    }
+                }
+                
+                // Calculate % of cost (material total / overall total)
+                const overallTotal = calculateGrandTotal();
+                const percentOfCost = overallTotal > 0 ? (grandTotal / overallTotal * 100) : 0;
+                
+                // Update L4.1 Total display with % of cost
+                const grandTotalDisplay = document.getElementById('materialTotalDisplay');
+                if (grandTotalDisplay) {
+                    grandTotalDisplay.innerHTML = `Total: $ ${grandTotal.toFixed(3)} <span style="margin-left: 20px; padding-left: 20px; border-left: 2px solid #0071ce; color: #e67e22;">% of Cost: ${percentOfCost.toFixed(2)}%</span>`;
+                }
+                
+                console.log(`Grand Total (L4.1): $${grandTotal.toFixed(3)}, % of Cost: ${percentOfCost.toFixed(2)}%`);
+            }
+        }
+        
+        // Get component divisor for calculations
+        function getComponentDivisor() {
+            const productType = document.getElementById('productType').value;
+            if (productType === 'Sets') {
+                const numComponents = parseInt(document.getElementById('numComponents').value) || 1;
+                return numComponents;
+            }
+            return 1; // Piece = no division
+        }
+        
+        /**
+         * Calculate Defective Allowance to be exactly X% of final grand total
+         * 
+         * Formula: D = [(C + P) × X] / (100 - X)
+         * Where:
+         *   D = Defective Allowance amount
+         *   C = Cost before profit (Material + Manufacturing + Packaging + Overhead)
+         *   P = Profit items (excluding defective allowance)
+         *   X = Desired percentage
+         * 
+         * This ensures: Defective Allowance = X% of Grand Total
+         */
+        function calculateDefectiveAllowance() {
+            const defectivePercent = parseFloat(document.getElementById('defectiveAllowance')?.value) || 0;
+            const defectiveAmountField = document.getElementById('defectiveAllowanceAmount');
+            
+            if (!defectiveAmountField) return;
+            
+            if (defectivePercent >= 100) {
+                alert('Defective Allowance % must be less than 100%');
+                document.getElementById('defectiveAllowance').value = '0';
+                defectiveAmountField.value = '0.0000';
+                return;
+            }
+            
+            // Calculate total cost excluding profit and defective allowance
+            const materialTotal = parseFloat(document.getElementById('materialTotalDisplay')?.textContent?.match(/\$\s*([\d.]+)/)?.[1]) || 0;
+            const processTotal = parseFloat(document.getElementById('processTotalDisplay')?.textContent?.match(/\$\s*([\d.]+)/)?.[1]) || 0;
+            const cspTotal = parseFloat(document.getElementById('cspTotalDisplay')?.textContent?.match(/\$\s*([\d.]+)/)?.[1]) || 0;
+            const packagingTotal = parseFloat(document.getElementById('packagingTotalDisplay')?.textContent?.match(/\$\s*([\d.]+)/)?.[1]) || 0;
+            const overheadTotal = parseFloat(document.getElementById('overheadTotalDisplay')?.textContent?.match(/\$\s*([\d.]+)/)?.[1]) || 0;
+            
+            // Calculate profit items (excluding defective allowance)
+            let profitItemsTotal = 0;
+            document.querySelectorAll('.profit-row').forEach(row => {
+                const dollarPiece = parseFloat(row.querySelector('[data-profit="dollarpiece"]')?.value) || 0;
+                profitItemsTotal += dollarPiece;
+            });
+            
+            // C = Cost before profit
+            const costBeforeProfit = materialTotal + processTotal + cspTotal + packagingTotal + overheadTotal;
+            
+            // P = Profit items
+            const profitItems = profitItemsTotal;
+            
+            // X = Desired percentage
+            const X = defectivePercent;
+            
+            // Calculate defective allowance: D = [(C + P) × X] / (100 - X)
+            // This ensures D will be exactly X% of the final grand total
+            let allowanceAmount = 0;
+            if (X > 0 && X < 100) {
+                allowanceAmount = ((costBeforeProfit + profitItems) * X) / (100 - X);
+            }
+            
+            defectiveAmountField.value = allowanceAmount.toFixed(4);
+            
+            // Verify the calculation
+            const grandTotal = costBeforeProfit + profitItems + allowanceAmount;
+            const actualPercent = grandTotal > 0 ? (allowanceAmount / grandTotal * 100) : 0;
+            
+            console.log(`✅ Defective Allowance Calculation:`);
+            console.log(`   Input: ${defectivePercent}%`);
+            console.log(`   Cost Before Profit: $${costBeforeProfit.toFixed(3)}`);
+            console.log(`   Profit Items: $${profitItems.toFixed(3)}`);
+            console.log(`   Defective Amount: $${allowanceAmount.toFixed(4)}`);
+            console.log(`   Grand Total: $${grandTotal.toFixed(4)}`);
+            console.log(`   Output: ${actualPercent.toFixed(4)}% (should match ${defectivePercent}%)`);
+            
+            // Recalculate grand total
+            if (typeof calculateGrandTotal === 'function') {
+                calculateGrandTotal();
+            }
+        }
+        
+        /**
+         * Generate Consumption input fields in L4.2 Process header
+         * - Bedding Piece: Single input
+         * - Bedding Sets: Component inputs with names + total
+         */
+        function generateProcessConsumptionFields() {
+            const deptNumber = document.getElementById('deptNumber')?.value;
+            const productType = document.getElementById('productType')?.value;
+            const numComponents = parseInt(document.getElementById('numComponents')?.value) || 1;
+            
+            const consumptionRow = document.getElementById('consumption-row');
+            const pieceField = document.getElementById('consumption-piece-container');
+            const setsField = document.getElementById('consumption-sets-container');
+            const container = document.getElementById('processConsumptionInputs');
+            
+            if (!consumptionRow || !pieceField || !setsField || !container) return;
+            
+            // Only show for Bedding (Dept 22)
+            if (deptNumber === '22') {
+                // Show the consumption row for Bedding
+                consumptionRow.style.display = 'block';
+                
+                if (productType === 'Piece') {
+                    // PIECE: Show single consumption input
+                    pieceField.style.display = 'block';
+                    setsField.style.display = 'none';
+                    console.log('✅ Showing single Consumption field for Piece');
+                    
+                } else if (productType === 'Sets') {
+                    // SETS: Show component-based consumption inputs
+                    pieceField.style.display = 'none';
+                    setsField.style.display = 'block';
+                    container.innerHTML = ''; // Clear existing
+                    
+                    // Create input for each component with name from material section
+                    for (let i = 1; i <= numComponents; i++) {
+                        // Get component name from material section header
+                        const componentNameElem = document.getElementById(`componentName${i}`);
+                        const componentName = componentNameElem?.value || `C${i}`;
+                        
+                        // Create labeled input group
+                        const group = document.createElement('div');
+                        group.style.cssText = 'display: inline-flex; flex-direction: column; align-items: center; gap: 4px;';
+                        
+                        // Label (component name)
+                        const label = document.createElement('label');
+                        label.textContent = componentName;
+                        label.style.cssText = 'font-size: 0.75rem; font-weight: 600; color: #555;';
+                        group.appendChild(label);
+                        
+                        // Input field
+                        const input = document.createElement('input');
+                        input.type = 'number';
+                        input.id = `processConsumptionComp${i}`;
+                        input.placeholder = '0.00';
+                        input.step = '0.01';
+                        input.style.cssText = 'width: 80px; padding: 6px; border: 2px solid #0071ce; border-radius: 4px; font-weight: 600; text-align: center;';
+                        input.oninput = calculateTotalProcessConsumption;
+                        group.appendChild(input);
+                        
+                        container.appendChild(group);
+                    }
+                    
+                    // Add equals sign
+                    const equals = document.createElement('span');
+                    equals.textContent = '=';
+                    equals.style.cssText = 'font-weight: bold; color: #0071ce; margin: 0 8px; font-size: 1.2rem;';
+                    container.appendChild(equals);
+                    
+                    // Add total (readonly)
+                    const totalGroup = document.createElement('div');
+                    totalGroup.style.cssText = 'display: inline-flex; flex-direction: column; align-items: center; gap: 4px;';
+                    
+                    const totalLabel = document.createElement('label');
+                    totalLabel.textContent = 'Total';
+                    totalLabel.style.cssText = 'font-size: 0.75rem; font-weight: 700; color: #0071ce;';
+                    totalGroup.appendChild(totalLabel);
+                    
+                    const totalInput = document.createElement('input');
+                    totalInput.type = 'number';
+                    totalInput.id = 'processConsumptionTotal';
+                    totalInput.placeholder = '0.00';
+                    totalInput.readonly = true;
+                    totalInput.style.cssText = 'width: 90px; padding: 6px; border: 2px solid #0071ce; border-radius: 4px; font-weight: 700; text-align: center; background: #f0f0f0; color: #0071ce; cursor: not-allowed;';
+                    totalGroup.appendChild(totalInput);
+                    
+                    container.appendChild(totalGroup);
+                    
+                    console.log(`✅ Generated ${numComponents} consumption inputs for Sets with component names`);
+                } else {
+                    // No product type selected - still show row but hide inputs
+                    pieceField.style.display = 'none';
+                    setsField.style.display = 'none';
+                }
+            } else {
+                // Not Bedding department - hide entire consumption row
+                consumptionRow.style.display = 'none';
+                pieceField.style.display = 'none';
+                setsField.style.display = 'none';
+            }
+        }
+        
+        /**
+         * Calculate total process consumption (sum of all components)
+         */
+        function calculateTotalProcessConsumption() {
+            const numComponents = parseInt(document.getElementById('numComponents')?.value) || 1;
+            let total = 0;
+            
+            for (let i = 1; i <= numComponents; i++) {
+                const value = parseFloat(document.getElementById(`processConsumptionComp${i}`)?.value) || 0;
+                total += value;
+            }
+            
+            const totalField = document.getElementById('processConsumptionTotal');
+            if (totalField) {
+                totalField.value = total.toFixed(2);
+            }
+            
+            console.log(`✅ Total Process Consumption: ${total.toFixed(2)} Meter/Pc`);
+            
+            // Trigger recalculations for Process and Overhead tables
+            if (typeof recalculateAllProcesses === 'function') recalculateAllProcesses();
+            if (typeof recalculateAllOverheads === 'function') recalculateAllOverheads();
+        }
+        
+        // Calculate Thread Count for Bedding Piece (Ends/Inch + Picks/Inch)
+        function calculateThreadCount() {
+            const endsPerInch = parseFloat(document.getElementById('endsPerInch')?.value) || 0;
+            const picksPerInch = parseFloat(document.getElementById('picksPerInch')?.value) || 0;
+            
+            // Thread Count = Ends/Inch + Picks/Inch
+            const threadCount = endsPerInch + picksPerInch;
+            
+            // Update thread count field
+            const threadCountField = document.getElementById('threadCount');
+            if (threadCountField) {
+                threadCountField.value = threadCount;
+                console.log(`✅ Thread Count: ${endsPerInch} + ${picksPerInch} = ${threadCount}`);
+            }
+        }
+        
+        /**
+         * Update all currency symbols in the UI
+         */
+        function updateAllCurrencySymbols() {
+            // Get new currency symbol
+            const newSymbol = typeof getCurrencySymbol === 'function' ? getCurrencySymbol() : '₹';
+            console.log(`💱 Updating all currency symbols to: ${newSymbol}`);
+            
+            // Find all currency symbol spans with class 'symbol-left'
+            // But only update the ones that show the 'from' currency (not $ which is 'to' currency)
+            const allSymbols = document.querySelectorAll('.symbol-left');
+            let updated = 0;
+            
+            allSymbols.forEach(span => {
+                // Only update if it's not showing the 'to' currency (which is always $)
+                // We update symbols for: Rate/Kg, Rate/Meter, Rate/Piece, Rate/Unit
+                const parentDiv = span.parentElement;
+                const input = parentDiv?.querySelector('input');
+                
+                // Check if this is a rate field (not a result field like $/Lbs or $/Piece)
+                if (input) {
+                    const dataAttr = input.dataset.material || input.dataset.process || input.dataset.csp || 
+                                   input.dataset.packaging || input.dataset.overhead || input.dataset.profit;
+                    
+                    // Update if it's a rate field (ratekg, ratemeter, ratepiece, rateunit)
+                    if (dataAttr && (dataAttr.includes('rate') || dataAttr === 'ratekg' || dataAttr === 'ratemeter' || 
+                                     dataAttr === 'ratepiece' || dataAttr === 'rateunit')) {
+                        span.textContent = newSymbol;
+                        updated++;
+                    }
+                }
+            });
+            
+            console.log(`  ✅ Updated ${updated} currency symbols`);
+        }
+        
+        /**
+         * Recalculate everything when currency, exchange rate, or weight changes
+         * Works for: Bath/Bedding, Piece/Sets, All sections
+         */
+        function recalculateEverything() {
+            console.log('🔄 Recalculating everything (Bath/Bedding, Piece/Sets)...');
+            
+            try {
+                const productType = document.getElementById('productType')?.value;
+                const deptNumber = document.getElementById('deptNumber')?.value;
+                
+                console.log(`  Department: ${deptNumber}, Product Type: ${productType}`);
+                
+                // 1. Recalculate all single rows (Piece) - materials, processes, CSP, etc.
+                if (typeof recalculateAllMaterialRows === 'function') {
+                    recalculateAllMaterialRows();
+                    console.log('  ✅ Single rows recalculated');
+                }
+                
+                // 2. Recalculate component materials (Sets)
+                if (productType === 'Sets') {
+                    const numComponents = parseInt(document.getElementById('numComponents')?.value) || 1;
+                    console.log(`  Recalculating ${numComponents} components...`);
+                    
+                    for (let i = 1; i <= numComponents; i++) {
+                        // Recalculate this component's materials
+                        if (typeof recalculateComponentMaterials === 'function') {
+                            recalculateComponentMaterials(i);
+                            console.log(`    ✅ Component ${i} recalculated`);
+                        }
+                    }
+                }
+                
+                console.log('✅ All calculations updated!');
+            } catch (error) {
+                console.error('❌ Error during recalculation:', error);
+                console.error(error.stack);
+            }
+        }
+        
+        /**
+         * Initialize event listeners when page loads
+         */
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Initializing currency change listeners...');
+            
+            // Add event listeners to currency dropdowns
+            const fromCurrency = document.getElementById('fromCurrency');
+            const toCurrency = document.getElementById('toCurrency');
+            const exchangeRate = document.getElementById('exchangeRate');
+            
+            if (fromCurrency) {
+                fromCurrency.addEventListener('change', function() {
+                    console.log(`💱 Currency From changed to: ${this.value}`);
+                    updateAllCurrencySymbols(); // Update symbols first
+                    recalculateEverything(); // Then recalculate
+                });
+            }
+            
+            if (toCurrency) {
+                toCurrency.addEventListener('change', function() {
+                    console.log(`💱 Currency To changed to: ${this.value}`);
+                    recalculateEverything(); // Recalculate (symbol doesn't change for 'to' currency)
+                });
+            }
+            
+            // Exchange rate - enhance the existing oninput handler
+            // It already has oninput="recalculateAllMaterialRows()" but we need components too
+            if (exchangeRate) {
+                // Remove the inline handler and replace with comprehensive one
+                exchangeRate.setAttribute('oninput', '');
+                exchangeRate.addEventListener('input', function() {
+                    console.log(`💱 Exchange Rate changed to: ${this.value}`);
+                    recalculateEverything();
+                });
+            }
+            
+            // Also add listeners to PPW field for component recalculation
+            const ppwField = document.getElementById('ppw');
+            if (ppwField) {
+                // Remove inline handler
+                ppwField.setAttribute('oninput', '');
+                ppwField.addEventListener('input', function() {
+                    console.log(`⚖️ Product Weight changed to: ${this.value}`);
+                    recalculateEverything();
+                });
+            }
+            
+            console.log('✅ Currency change listeners initialized!');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# IDE/Editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# Excel lock files
+~$*.xlsx
+~$*.xls
+
+# Backup files
+*.bak
+*.backup
+
+# Large data files (not needed in repo)
+*.pdf
+*.xlsx
+*.xls
+*.csv
+
+# Test/Sample files
+Test files/
+Market data/
+
+# Node modules (if any)
+node_modules/
